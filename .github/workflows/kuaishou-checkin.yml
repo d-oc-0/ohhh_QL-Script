@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - run: npm init -y >/dev/null 2>&1; npm install --no-audit --no-fund playwright && npx playwright install --with-deps chromium
       - name: Run Kuaishou nebula
         env:
           ks_ck: ${{ secrets.KS_CK }}
