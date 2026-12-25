@@ -1,0 +1,25 @@
+name: Kuaishou Checkin
+on:
+  schedule:
+    - cron: '20 1 * * *'
+  workflow_dispatch:
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run Kuaishou nebula
+        env:
+          ks_ck: ${{ secrets.KS_CK }}
+          TZ: Asia/Shanghai
+        run: node ks_nebula_daily.js
+      - name: Run Kuaishou duck
+        if: always()
+        env:
+          ks_ck: ${{ secrets.KS_CK }}
+          TZ: Asia/Shanghai
+        run: node ks_duck_signin.js
