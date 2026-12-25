@@ -13,6 +13,23 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests
+      - name: Apply custom Bodian payload
+        env:
+          BD_H5_PAYLOAD: ${{ secrets.BD_H5_PAYLOAD }}
+        run: |
+          python - <<'PY'
+          import json, os
+          payload = os.environ.get("BD_H5_PAYLOAD", "").strip()
+          if payload:
+              with open("bodian_device_profile.json", encoding="utf-8") as f:
+                  profile = json.load(f)
+              profile["h5_payload"] = payload
+              with open("bodian_device_profile.json", "w", encoding="utf-8") as f:
+                  json.dump(profile, f, ensure_ascii=False, indent=2)
+              print("custom Bodian payload applied")
+          else:
+              print("custom Bodian payload not set, skipped")
+          PY
       - name: Run Bodian checkin
         env:
           BD_COOKIE: ${{ secrets.BD_COOKIE }}
