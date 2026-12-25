@@ -16,5 +16,8 @@ jobs:
       - name: Run Bodian checkin
         env:
           BD_COOKIE: ${{ secrets.BD_COOKIE }}
+          BD_UPGRADE_MAX: "1"
+          BD_NORMAL_ROUNDS: "2"
+          BD_MAX_ADS: "5"
           TZ: Asia/Shanghai
         run: python -u bodian_cookie_entry.py
