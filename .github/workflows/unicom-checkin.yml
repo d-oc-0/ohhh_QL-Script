@@ -1,7 +1,7 @@
 name: Unicom Checkin
 on:
   schedule:
-    - cron: '10 0 * * *'
+    - cron: '45 0 * * *'
   workflow_dispatch:
 jobs:
   checkin:
@@ -9,12 +9,15 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests pycryptodome
+      - run: pip install requests pycryptodome playwright && playwright install --with-deps chromium
       - name: Run Unicom checkin
         env:
-          chinaUnicomCookie: ${{ secrets.UNICOM_COOKIE }}
+          unicom: ${{ secrets.UNICOM_COOKIE }}
           TZ: Asia/Shanghai
-        run: python -u chinaUnicom.py
+        run: node unicom_signin.js
