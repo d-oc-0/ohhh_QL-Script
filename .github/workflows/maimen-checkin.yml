@@ -1,0 +1,21 @@
+name: Maimen Checkin
+
+on:
+  schedule:
+    - cron: "10 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run maimen signin
+        env:
+          MAIMEN_MCP_TOKEN: ${{ secrets.MAIMEN_MCP_TOKEN }}
+          MAIMEN_PUSH: "off"
+        run: node maimen_signin.js
