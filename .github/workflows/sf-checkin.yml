@@ -1,0 +1,21 @@
+name: SF Checkin
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run sf signin
+        env:
+          SfsyUrl: ${{ secrets.SFSY_URL }}
+          TYpush: "off"
+        run: node sf_qinglong.js
