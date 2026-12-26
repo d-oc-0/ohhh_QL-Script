@@ -18,7 +18,6 @@ jobs:
       - run: pip install requests pycryptodome pillow numpy playwright && playwright install --with-deps chromium && npm init -y >/dev/null 2>&1; npm install --no-audit --no-fund playwright-core
       - name: Run Unicom checkin
         env:
-          unicom: ${{ secrets.UNICOM_COOKIE }}
+          unicom: ${{ secrets.UNICOM_ECS_TOKEN }}
           TZ: Asia/Shanghai
-          unicom_ck: ${{ secrets.UNICOM_ECS_TOKEN }}
         run: node unicom_signin.js
