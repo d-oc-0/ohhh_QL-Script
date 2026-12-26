@@ -20,4 +20,5 @@ jobs:
         env:
           unicom: ${{ secrets.UNICOM_COOKIE }}
           TZ: Asia/Shanghai
+          unicom_ck: ${{ secrets.UNICOM_ECS_TOKEN }}
         run: node unicom_signin.js
