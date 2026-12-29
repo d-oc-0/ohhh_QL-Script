@@ -18,4 +18,11 @@ jobs:
         env:
           MAIMEN_MCP_TOKEN: ${{ secrets.MAIMEN_MCP_TOKEN }}
           MAIMEN_PUSH: "off"
-        run: node maimen_signin.js
+        run: |
+          set -o pipefail
+          node maimen_signin.js 2>&1 | tee /tmp/checkin.log
+          if grep -Eq '握手失败|执行异常|积分余额.*读取失败' /tmp/checkin.log; then
+            echo "::error::麦当劳 Token 失效或执行异常"; exit 1
+          fi
+          grep -Eq '卡包 [0-9]+' /tmp/checkin.log \
+            || { echo "::error::未见卡包读数，登录可能失效"; exit 1; }
