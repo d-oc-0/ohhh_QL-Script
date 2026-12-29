@@ -17,4 +17,11 @@ jobs:
         env:
           OPPLE_TOKEN: ${{ secrets.OPPLE_TOKEN }}
           OPPLE_PUSH: "off"
-        run: python -u opple_daily.py
+        run: |
+          set -o pipefail
+          python -u opple_daily.py 2>&1 | tee /tmp/checkin.log
+          if grep -Eq '凭证失效|签到失败|会员信息获取失败|签到状态查询失败' /tmp/checkin.log; then
+            echo "::error::欧普凭证失效或签到失败"; exit 1
+          fi
+          grep -Eq '🎉 签到成功|✅ 今日已签到|✅ 服务端判定今日已签到' /tmp/checkin.log \
+            || { echo "::error::未见签到成功/已签标志"; exit 1; }
