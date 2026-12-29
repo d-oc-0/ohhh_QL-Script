@@ -37,4 +37,11 @@ jobs:
           BD_NORMAL_ROUNDS: "3"
           BD_MAX_ADS: "6"
           TZ: Asia/Shanghai
-        run: python -u bodian_cookie_entry.py
+        run: |
+          set -o pipefail
+          python -u bodian_cookie_entry.py 2>&1 | tee /tmp/checkin.log
+          if grep -Eq '净增金币：未知|账户余额：未知|登录状态已过期|登录失效' /tmp/checkin.log; then
+            echo "::error::波点登录失效或余额未知"; exit 1
+          fi
+          grep -Eq '净增金币：[1-9][0-9]*|签到普通奖励：领取成功|签到｜今日是连续第[0-9]+天' /tmp/checkin.log \
+            || { echo "::error::未见金币到账/连签标志"; exit 1; }
