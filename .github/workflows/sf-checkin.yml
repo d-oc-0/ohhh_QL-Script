@@ -18,4 +18,11 @@ jobs:
         env:
           SfsyUrl: ${{ secrets.SFSY_URL }}
           TYpush: "off"
-        run: node sf_qinglong.js
+        run: |
+          set -o pipefail
+          node sf_qinglong.js 2>&1 | tee /tmp/checkin.log
+          if grep -Eq '100111|凭证失效|❌未签到' /tmp/checkin.log; then
+            echo "::error::顺丰凭证失效或未签到"; exit 1
+          fi
+          grep -Eq '✅签到成功|💤今日已签|📊 ✅ [1-9][0-9]* 已签' /tmp/checkin.log \
+            || { echo "::error::未见签到成功/已签标志"; exit 1; }
