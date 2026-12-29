@@ -18,4 +18,11 @@ jobs:
         env:
           HELLOBIKE_ACCOUNT: ${{ secrets.HELLOBIKE_ACCOUNT }}
           HELLOBIKE_PUSH: "off"
-        run: node hellobike_welfare.js
+        run: |
+          set -o pipefail
+          node hellobike_welfare.js 2>&1 | tee /tmp/checkin.log
+          if grep -Eq '登录态.*已失效|请重抓 token' /tmp/checkin.log; then
+            echo "::error::哈啰登录态失效"; exit 1
+          fi
+          grep -Eq '签到成功|今日已签' /tmp/checkin.log \
+            || { echo "::error::未见签到成功/已签标志"; exit 1; }
